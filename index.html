@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORKI Kebumen</title>
+
+<style>
+body{margin:0;font-family:'Segoe UI';background:#f5f5f5;}
+header{background:white;color:#b30000;padding:15px;text-align:center;border-bottom:3px solid #b30000;}
+header img{max-height:60px;}
+
+#navbar{background:#b30000;padding:10px;}
+#menu-list{display:flex;justify-content:center;flex-wrap:wrap;}
+#menu-list a{color:white;margin:5px;padding:10px;cursor:pointer;}
+
+.page{display:none;} .active{display:block;}
+.container{padding:20px;}
+.card{background:white;padding:15px;margin:10px 0;border-radius:10px;}
+
+.login-wrapper{height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#b30000,#ff4d4d);}
+.login-box{background:white;padding:30px;border-radius:15px;width:300px;}
+
+input,textarea,button{width:100%;padding:10px;margin:10px 0;}
+
+.sidebar{width:200px;height:100vh;background:#222;color:white;position:fixed;}
+.sidebar a{display:block;padding:10px;cursor:pointer;}
+.content{margin-left:210px;padding:20px;}
+.admin-content{display:none;}
+
+footer{background:#111;color:#ccc;padding:20px;text-align:center;}
+</style>
+</head>
+
+<body>
+
+<header>
+<img id="logo">
+<h1>FORKI KEBUMEN</h1>
+</header>
+
+<nav id="navbar">
+<div id="menu-list">
+<a onclick="showPage('viewer')">Beranda</a>
+<a onclick="showPage('profil')">Profil</a>
+<a onclick="showPage('kegiatan')">Kegiatan</a>
+<a onclick="showPage('prestasi')">Prestasi</a>
+<a onclick="showPage('dokumen')">Dokumen</a>
+<a onclick="showPage('login')">Login</a>
+</div>
+</nav>
+
+<!-- BERANDA -->
+<div id="viewer" class="page active">
+<div class="container">
+<h2>Kegiatan</h2>
+<div id="homeKegiatan"></div>
+
+<h2>Prestasi</h2>
+<div id="homePrestasi"></div>
+</div>
+</div>
+
+<!-- PROFIL -->
+<div id="profil" class="page">
+<div class="container"><p id="profilText"></p></div>
+</div>
+
+<!-- KEGIATAN -->
+<div id="kegiatan" class="page"><div class="container" id="kegiatanList"></div></div>
+
+<!-- PRESTASI -->
+<div id="prestasi" class="page"><div class="container" id="prestasiList"></div></div>
+
+<!-- DOKUMEN -->
+<div id="dokumen" class="page"><div class="container" id="dokumenList"></div></div>
+
+<!-- LOGIN -->
+<div id="login" class="page">
+<div class="login-wrapper">
+<div class="login-box">
+<h2>Login Admin</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+</div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="page">
+<div class="sidebar">
+<a onclick="adminPage('profilPage')">Profil</a>
+<a onclick="adminPage('kegiatanPage')">Kegiatan</a>
+<a onclick="adminPage('prestasiPage')">Prestasi</a>
+<a onclick="adminPage('dokumenPage')">Dokumen</a>
+<a onclick="adminPage('logoPage')">Logo</a>
+<a onclick="adminPage('footerPage')">Footer</a>
+<a onclick="logout()">Logout</a>
+</div>
+
+<div class="content">
+
+<div id="profilPage" class="admin-content">
+<textarea id="inputProfil"></textarea>
+<button onclick="saveProfil()">Simpan</button>
+</div>
+
+<div id="kegiatanPage" class="admin-content">
+<input id="ketKegiatan" placeholder="Keterangan">
+<input type="file" id="fotoKegiatan">
+<button onclick="tambahKegiatan()">Upload</button>
+</div>
+
+<div id="prestasiPage" class="admin-content">
+<input id="namaAtlet">
+<input id="juara">
+<input id="event">
+<button onclick="tambahPrestasi()">Tambah</button>
+</div>
+
+<div id="dokumenPage" class="admin-content">
+<input id="namaDokumen">
+<input type="file" id="fileDokumen">
+<button onclick="uploadDokumen()">Upload</button>
+</div>
+
+<div id="logoPage" class="admin-content">
+<input type="file" id="inputLogo">
+<button onclick="uploadLogo()">Upload Logo</button>
+<button onclick="hapusLogo()">Hapus Logo</button>
+</div>
+
+<div id="footerPage" class="admin-content">
+<input id="inputAlamat" placeholder="Alamat">
+<input id="inputSosmed" placeholder="Sosmed">
+<button onclick="saveFooter()">Simpan</button>
+</div>
+
+</div>
+</div>
+
+<footer>
+<p id="alamatFooter"></p>
+<p id="sosmedFooter"></p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js"></script>
+
+<script>
+const firebaseConfig = {
+apiKey: "ISI_CONFIG",
+authDomain: "ISI_CONFIG",
+projectId: "ISI_CONFIG",
+storageBucket: "ISI_CONFIG"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+/* NAV */
+function showPage(p){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.getElementById(p).classList.add("active");
+}
+
+function adminPage(p){
+document.querySelectorAll(".admin-content").forEach(x=>x.style.display="none");
+document.getElementById(p).style.display="block";
+}
+
+function login(){
+if(username.value==="admin" && password.value==="12345"){
+showPage("admin");
+adminPage("profilPage");
+}
+}
+
+function logout(){showPage("viewer");}
+
+/* PROFIL */
+async function saveProfil(){
+await db.collection("profil").doc("utama").set({isi:inputProfil.value});
+loadProfil();
+}
+async function loadProfil(){
+let doc=await db.collection("profil").doc("utama").get();
+if(doc.exists) profilText.innerText=doc.data().isi;
+}
+
+/* KEGIATAN (STORAGE) */
+function tambahKegiatan(){
+let file=fotoKegiatan.files[0];
+let ref=storage.ref("kegiatan/"+Date.now()+"_"+file.name);
+
+ref.put(file).then(()=>{
+ref.getDownloadURL().then(async url=>{
+await db.collection("kegiatan").add({ket:ketKegiatan.value,foto:url});
+loadKegiatan();
+});
+});
+}
+async function loadKegiatan(){
+homeKegiatan.innerHTML="";
+kegiatanList.innerHTML="";
+let snap=await db.collection("kegiatan").get();
+snap.forEach(doc=>{
+let x=doc.data();
+homeKegiatan.innerHTML+=`<div class="card"><img src="${x.foto}" width="100%"><p>${x.ket}</p></div>`;
+kegiatanList.innerHTML+=`<div class="card">${x.ket}</div>`;
+});
+}
+
+/* PRESTASI */
+async function tambahPrestasi(){
+await db.collection("prestasi").add({nama:namaAtlet.value,juara:juara.value,event:event.value});
+loadPrestasi();
+}
+async function loadPrestasi(){
+homePrestasi.innerHTML="";
+prestasiList.innerHTML="";
+let snap=await db.collection("prestasi").get();
+snap.forEach(doc=>{
+let x=doc.data();
+homePrestasi.innerHTML+=`<div class="card">${x.nama} - ${x.juara}</div>`;
+prestasiList.innerHTML+=`<div class="card">${x.nama}</div>`;
+});
+}
+
+/* DOKUMEN (STORAGE) */
+function uploadDokumen(){
+let file=fileDokumen.files[0];
+let ref=storage.ref("dokumen/"+file.name);
+
+ref.put(file).then(()=>{
+ref.getDownloadURL().then(async url=>{
+await db.collection("dokumen").add({nama:namaDokumen.value,file:url});
+loadDokumen();
+});
+});
+}
+async function loadDokumen(){
+dokumenList.innerHTML="";
+let snap=await db.collection("dokumen").get();
+snap.forEach(doc=>{
+let x=doc.data();
+dokumenList.innerHTML+=`<div class="card">${x.nama} <a href="${x.file}" download>Download</a></div>`;
+});
+}
+
+/* LOGO (STORAGE) */
+function uploadLogo(){
+let file=inputLogo.files[0];
+let ref=storage.ref("logo/logo.png");
+
+ref.put(file).then(()=>{
+ref.getDownloadURL().then(async url=>{
+await db.collection("logo").doc("utama").set({img:url});
+loadLogo();
+});
+});
+}
+async function loadLogo(){
+let doc=await db.collection("logo").doc("utama").get();
+if(doc.exists) document.getElementById("logo").src=doc.data().img;
+}
+async function hapusLogo(){
+await db.collection("logo").doc("utama").delete();
+document.getElementById("logo").src="";
+}
+
+/* FOOTER */
+async function saveFooter(){
+await db.collection("footer").doc("utama").set({
+alamat:inputAlamat.value,
+sosmed:inputSosmed.value
+});
+loadFooter();
+}
+async function loadFooter(){
+let doc=await db.collection("footer").doc("utama").get();
+if(doc.exists){
+alamatFooter.innerText=doc.data().alamat;
+sosmedFooter.innerText=doc.data().sosmed;
+}
+}
+
+/* INIT */
+window.onload=function(){
+loadProfil();
+loadKegiatan();
+loadPrestasi();
+loadDokumen();
+loadLogo();
+loadFooter();
+}
+</script>
+
+</body>
+</html>
